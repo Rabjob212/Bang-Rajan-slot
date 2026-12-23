@@ -16,12 +16,13 @@ interface Props {
   balance: number | null
   run: Run
   locked: boolean
+  onHelp: () => void
   onTopUp: () => void
   onUpgrades: () => void
   onCashOut: () => void
 }
 
-export function Hud({ balance, run, locked, onTopUp, onUpgrades, onCashOut }: Props) {
+export function Hud({ balance, run, locked, onHelp, onTopUp, onUpgrades, onCashOut }: Props) {
   const value = cashOutValue(run)
   const wave = Math.min(run.cleared + 1, WAVES.length)
   return (
@@ -29,6 +30,9 @@ export function Hud({ balance, run, locked, onTopUp, onUpgrades, onCashOut }: Pr
       <h1 className="mr-auto min-w-0">
         <img src={SPRITES.logo} alt="บางระจัน" className="h-16 object-contain object-left" />
       </h1>
+      <button className="btn shrink-0 text-xl max-xl:text-lg" onClick={onHelp}>
+        วิธีเล่น
+      </button>
       <Stat label="กระเป๋า">
         <img src={SPRITES.coin} alt="" className="size-8" />
         {balance?.toLocaleString() ?? '…'}

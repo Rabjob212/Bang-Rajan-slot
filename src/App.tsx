@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BattleArena } from './components/BattleArena.tsx'
 import { DevPanel } from './components/DevPanel.tsx'
+import { HowToPlayModal } from './components/HowToPlayModal.tsx'
 import { Hud } from './components/Hud.tsx'
 import { Modal } from './components/Modal.tsx'
 import { RecruitModal } from './components/RecruitModal.tsx'
@@ -24,6 +25,7 @@ export default function App() {
   const [phase, setPhase] = useState<'prep' | 'battle' | 'lost'>('prep')
   const [upgrades, setUpgrades] = useState(loadUpgrades)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [shopOpen, setShopOpen] = useState(false)
   const [victoryOpen, setVictoryOpen] = useState(false)
   const [topUpOpen, setTopUpOpen] = useState(false)
@@ -119,7 +121,7 @@ export default function App() {
 
   return (
     <div className="flex h-screen min-h-[660px] min-w-[1120px] flex-col gap-2 p-3">
-      <Hud balance={balance} run={run} locked={locked} onTopUp={() => setTopUpOpen(true)} onUpgrades={() => setShopOpen(true)} onCashOut={cashOut} />
+      <Hud balance={balance} run={run} locked={locked} onHelp={() => setHelpOpen(true)} onTopUp={() => setTopUpOpen(true)} onUpgrades={() => setShopOpen(true)} onCashOut={cashOut} />
 
       <main className="grid min-h-0 flex-1 grid-cols-[35fr_65fr] grid-rows-[minmax(0,1fr)] gap-2">
         <div className="panel min-w-0 overflow-y-auto">
@@ -161,6 +163,8 @@ export default function App() {
           </BattleArena>
         </div>
       </main>
+
+      {helpOpen && <HowToPlayModal onClose={() => setHelpOpen(false)} />}
 
       {shopOpen && <UpgradesModal upgrades={upgrades} balance={balance ?? 0} busy={busy} onBuy={buy} onClose={() => setShopOpen(false)} />}
 
