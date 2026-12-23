@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createBattle, stepBattle, tryWave } from './battle.ts'
-import { COIN_REWARD, ELITE_CHANCE, MAX_LEVEL, SYMBOLS, unitCap, UPGRADES, WAVES, type SymbolId } from './data.ts'
+import { COIN_REWARD, ELITE_CHANCE, MAX_LEVEL, START_POT, SYMBOLS, unitCap, UPGRADES, WAVES, type SymbolId } from './data.ts'
 import { applyMatches, canMerge, cashOutValue, clearWave, hasRoom, isFresh, mergeUnits, newRun, unitStats } from './run.ts'
 import { findMatches, nudgeReel, randomRecruit, randomSymbol, spinGrid } from './slot.ts'
 
@@ -52,7 +52,7 @@ test('a run starts with one fighter and stops being fresh once it grows', () => 
 
 test('summons, merging, coins and drums', () => {
   let run = applyMatches(newRun(), ['drum', 'musket', 'coin'])
-  assert.equal(run.pot, COIN_REWARD)
+  assert.equal(run.pot, START_POT + COIN_REWARD)
   assert.deepEqual(run.units.map((u) => [u.kind, u.level]), [['gunner', 1], ['gunner', 1]], 'a repeat is a new unit')
   run = mergeUnits(run, 2, 1)
   assert.equal(run.units.length, 1)
@@ -101,10 +101,14 @@ test('cash out stays shut for three waves, then pays more after every wave', () 
   assert.equal(cashOutValue(newRun()), null)
   assert.deepEqual(values.slice(0, 3), [null, null, null])
   for (let i = 4; i < 10; i++) assert.ok(values[i]! > values[i - 1]!, `wave ${i + 1}`)
-  assert.equal(clearWave({ ...newRun(), pot: 300, coins: 100, cleared: 9 }).pot, 500 + WAVES[9].bounty, 'the last wave doubles wave money, not coins')
-  const growth = WAVES.map((w) => w.growth).filter(Boolean)
-  assert.deepEqual([growth[0], growth.at(-1)], [0.1, 1])
-  assert.deepEqual(growth, growth.toSorted((a, b) => a - b))
+})
+
+test('the pot starts at 10 and every cleared wave adds 50%, but slot coins stay flat', () => {
+  let run = newRun()
+  assert.equal(run.pot, 10)
+  assert.deepEqual(WAVES.map(() => (run = clearWave(run)).pot), [15, 23, 35, 53, 80, 120, 180, 270, 405, 608])
+  run = applyMatches(newRun(), ['coin'])
+  for (const pot of [65, 73, 85]) assert.equal((run = clearWave(run)).pot, pot, 'the coin still adds exactly 50')
 })
 
 test('every wave reaches a result, for weak and strong teams', () => {

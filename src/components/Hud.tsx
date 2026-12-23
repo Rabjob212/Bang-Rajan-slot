@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { SPRITES } from '../config/sprites.ts'
-import { WAVES } from '../game/data.ts'
+import { CASH_OUT_WAVE, WAVES } from '../game/data.ts'
 import { cashOutValue, type Run } from '../game/run.ts'
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
@@ -46,7 +46,7 @@ export function Hud({ balance, run, locked, onTopUp, onUpgrades, onCashOut }: Pr
       <button className="btn text-xl max-xl:text-lg" disabled={locked} onClick={onUpgrades}>
         ปรับปรุงหมู่บ้าน
       </button>
-      <button className="btn btn-red text-xl max-xl:text-lg" disabled={locked || value === null} title={`ถอนได้หลังผ่านเวฟ ${WAVES.findIndex((w) => w.bounty) + 1}`} onClick={onCashOut}>
+      <button className="btn btn-red text-xl max-xl:text-lg" disabled={locked || value === null} title={`ถอนได้หลังผ่านเวฟ ${CASH_OUT_WAVE}`} onClick={onCashOut}>
         ถอนทัพ (เอาเงิน){value !== null && ` ${value}`}
       </button>
     </header>

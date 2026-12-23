@@ -1,4 +1,4 @@
-import { COIN_REWARD, ELITE_CHANCE, FIGHTERS, LEVEL_BONUS, MAX_LEVEL, MAX_UNITS, NUDGE_COST, SYMBOLS, WAVES, type AllyKind, type Lineup, type SymbolId, type Upgrades } from './data.ts'
+import { CASH_OUT_WAVE, COIN_REWARD, ELITE_CHANCE, FIGHTERS, LEVEL_BONUS, MAX_LEVEL, MAX_UNITS, NUDGE_COST, POT_GROWTH, START_POT, SYMBOLS, WAVES, type AllyKind, type Lineup, type SymbolId, type Upgrades } from './data.ts'
 
 export interface Unit {
   id: number
@@ -24,7 +24,7 @@ export interface Run {
 /** Every run starts with one Matchlock Gunner, who cannot hold Wave 1 alone. */
 export const newRun = (): Run => ({
   units: [{ id: 1, kind: 'gunner', level: 1, drums: 0 }],
-  pot: 0,
+  pot: START_POT,
   coins: 0,
   cleared: 0,
   foes: WAVES.map(({ lineups }) => lineups[Math.floor(Math.random() * lineups.length)]),
@@ -100,15 +100,14 @@ export function applyMatches(run: Run, matched: SymbolId[], barracks = 0, cap = 
 }
 
 /** What Cash Out pays right now, or null when it is closed. */
-export const cashOutValue = ({ cleared, pot }: Run) => (WAVES[cleared - 1]?.bounty ? pot : null)
+export const cashOutValue = ({ cleared, pot }: Run) => (cleared >= CASH_OUT_WAVE ? pot : null)
 
 /** What clearing the next wave adds to the pot. */
-const waveReward = ({ cleared, pot, coins }: Run) => WAVES[cleared].bounty + Math.round((pot - coins) * WAVES[cleared].growth)
+const waveReward = ({ pot, coins }: Run) => Math.round((pot - coins) * POT_GROWTH)
 
 export function clearWave(run: Run): Run {
   const reward = waveReward(run)
   const next = { ...run, cleared: run.cleared + 1, pot: run.pot + reward }
-  const ahead = WAVES[next.cleared]
-  const choice = cashOutValue(next) !== null && ahead ? ` ถอนทัพเอาเงินตอนนี้ หรือสู้ต่อเพื่อรับ +${waveReward(next)} (โต ${ahead.growth * 100}%) ถ้าแพ้จะเสียทั้งหมด` : ''
-  return { ...next, log: `ผ่านเวฟ ${next.cleared} แล้ว${reward ? ` เงินรางวัลรอบนี้ +${reward}` : ''}${choice}` }
+  const choice = cashOutValue(next) !== null && next.cleared < WAVES.length ? ` ถอนทัพเอาเงินตอนนี้ หรือสู้ต่อเพื่อรับ +${waveReward(next)} (โต ${POT_GROWTH * 100}%) ถ้าแพ้จะเสียทั้งหมด` : ''
+  return { ...next, log: `ผ่านเวฟ ${next.cleared} แล้ว เงินรางวัลรอบนี้ +${reward}${choice}` }
 }

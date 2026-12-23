@@ -36,6 +36,12 @@ export const RECRUIT_COST = 200
 /** Chance that a spin makes at least one line, 0 to 1. Raise it to win more often. */
 export const SPIN_WIN_CHANCE = 0.5
 export const COIN_REWARD = 50
+/** What the pot holds when a run starts. */
+export const START_POT = 10
+/** Each cleared wave adds this share of the pot, leaving out slot coins: they pay a flat amount. */
+export const POT_GROWTH = 0.5
+/** Cash Out opens once this many waves are cleared. */
+export const CASH_OUT_WAVE = 4
 /** Units a player can field before any Quarters upgrade. */
 export const MAX_UNITS = 6
 export const unitCap = (upgrades: Upgrades) => MAX_UNITS + upgrades.quarters
@@ -81,16 +87,12 @@ export interface Lineup {
 }
 
 /**
- * Every run draws one lineup per wave, see `newRun`. Clearing a wave adds `growth` times the wave money won so far, then `bounty`.
+ * Every run draws one lineup per wave, see `newRun`.
  * Coins from the slot do not grow: they would compound into a profit on every spin.
- * Cash Out is open after every wave with a bounty. Tuned together, with no upgrades or nudges: a run that
- * spends 1,000 credits clears all ten waves half the time, and no budget gets back more than it spent on average.
  * Each `power` makes its lineup as hard as the others of its wave. Change one's enemies and its power must be tuned again.
  */
-export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
+export const WAVES: { lineups: Lineup[] }[] = [
   {
-    growth: 0,
-    bounty: 0,
     lineups: [
       { enemies: { spearman: 4 }, power: 1.1 },
       { enemies: { spearman: 2, musketeer: 2 }, power: 1.05 },
@@ -99,8 +101,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0,
-    bounty: 0,
     lineups: [
       { enemies: { spearman: 3, cavalry: 1, musketeer: 1 }, power: 1.7 },
       { enemies: { cavalry: 3 }, power: 1.65 },
@@ -109,8 +109,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0,
-    bounty: 0,
     lineups: [
       { enemies: { spearman: 3, cavalry: 2, musketeer: 2, guard: 1 }, power: 2.1 },
       { enemies: { guard: 3, musketeer: 3 }, power: 1.87 },
@@ -119,8 +117,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0,
-    bounty: 25,
     lineups: [
       { enemies: { elephant: 1, spearman: 3, cavalry: 1, musketeer: 2 }, power: 1.6 },
       { enemies: { cannon: 1, spearman: 4, guard: 1 }, power: 1.58 },
@@ -129,8 +125,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0.1,
-    bounty: 25,
     lineups: [
       { enemies: { cannon: 1, spearman: 3, cavalry: 1, guard: 1 }, power: 2.2 },
       { enemies: { elephant: 1, cavalry: 2, musketeer: 2 }, power: 2.43 },
@@ -139,8 +133,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0.16,
-    bounty: 25,
     lineups: [
       { enemies: { spearman: 2, cavalry: 3, musketeer: 2, shaman: 1, guard: 2 }, power: 3.6 },
       { enemies: { guard: 4, musketeer: 3, shaman: 1 }, power: 3.12 },
@@ -149,8 +141,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0.25,
-    bounty: 25,
     lineups: [
       { enemies: { elephant: 1, cavalry: 3, musketeer: 3 }, power: 3.4 },
       { enemies: { cannon: 1, guard: 3, musketeer: 2 }, power: 2.87 },
@@ -159,8 +149,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0.4,
-    bounty: 25,
     lineups: [
       { enemies: { cannon: 1, spearman: 2, cavalry: 1, musketeer: 1, shaman: 1, guard: 3 }, power: 2.9 },
       { enemies: { elephant: 1, guard: 3, musketeer: 3 }, power: 3.51 },
@@ -169,8 +157,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 0.63,
-    bounty: 25,
     lineups: [
       { enemies: { elephant: 1, spearman: 2, cavalry: 3, shaman: 1, guard: 2 }, power: 4.3 },
       { enemies: { cannon: 1, guard: 3, musketeer: 2, shaman: 1 }, power: 3.36 },
@@ -179,8 +165,6 @@ export const WAVES: { lineups: Lineup[]; growth: number; bounty: number }[] = [
     ],
   },
   {
-    growth: 1,
-    bounty: 25,
     lineups: [
       { enemies: { cannon: 1, elephant: 1, shaman: 1, cavalry: 3, guard: 2 }, power: 3.4 },
       { enemies: { cannon: 1, elephant: 1, musketeer: 3, guard: 3 }, power: 3.33 },
