@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Jersey 20', 'Chakra Petch', ui-monospace, monospace;
+  --color-gold: #d4af37;
+  --color-glow: #ffe08a;
+  --color-cream: #f6e7c1;
+  --color-ink: #3a1c0c;
+  --color-lacquer: #a3151a;
+  --animate-pop: pop 0.4s steps(4);
+  @keyframes pop {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+}
+
+/* The --frame-* and --planks images are set from config/sprites.ts in main.tsx. */
+@layer base {
+  body {
+    background: #1e0f07 var(--planks) 0 0 / 128px;
+    color: var(--color-cream);
+    image-rendering: pixelated;
+    font-synthesis: none;
+  }
+  img,
+  canvas {
+    image-rendering: pixelated;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 4px solid var(--color-glow);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(20 8 2 / 0.75);
+  }
+}
+
+/* Multiples of the 48px art keep its pixels even. */
+.tile-art {
+  width: 96px;
+  @media (max-height: 820px) {
+    width: 72px;
+  }
+  @media (min-width: 1700px) and (min-height: 1000px) {
+    width: 144px;
+  }
+}
+
+/* Nine-sliced frames: slice in art pixels, width at 2x. */
+@layer components {
+  .panel {
+    border: 18px solid transparent;
+    border-image: var(--frame-panel) 18 fill / 36px;
+    padding: 8px;
+  }
+  .parchment {
+    border: 8px solid transparent;
+    border-image: var(--frame-parchment) 6 fill / 12px;
+    color: var(--color-ink);
+  }
+  .btn {
+    border: 10px solid transparent;
+    border-image: var(--frame-button-wood) 6 fill / 12px;
+    padding: 2px 10px;
+    white-space: nowrap;
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.55);
+  }
+  .btn-red {
+    border-image-source: var(--frame-button-red);
+  }
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.2);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  .btn:disabled {
+    filter: grayscale(0.7) brightness(0.65);
+  }
+}
