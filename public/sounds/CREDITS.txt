@@ -1,0 +1,10 @@
+war.mp3
+  "Ambient battle noise: swords and shouting" by pfranzen
+  https://freesound.org/people/pfranzen/sounds/192072/
+  Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+  Mixed by its author from recordings by freefire66 and touchassembly.
+  Changed here: a 48 second part, filtered and echoed to sound distant, blended into a loop.
+
+cannon.mp3, blast.mp3
+  Made from "Battle at sea" by Thimras, https://opengameart.org/content/battle-at-sea
+  Licence: CC0

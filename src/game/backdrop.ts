@@ -15,10 +15,10 @@ const BLAST_SECONDS = 1.3
 const BALL_FLIGHT = 1.1
 const ARROW_FLIGHT = 1.7
 
-/** Average seconds between two of each. */
-const EVERY = { cannon: 3.4, arrows: 2.6, clash: 0.55 }
+/** Average seconds between two of each. The shouting and the swords are one long recording, see sound.ts. */
+const EVERY = { cannon: 4.6, arrows: 2.6 }
 type War = keyof typeof EVERY
-const SOUND: Record<War, SoundId> = { cannon: 'farCannon', arrows: 'farArrows', clash: 'farClash' }
+const SOUND: Record<War, SoundId> = { cannon: 'farCannon', arrows: 'farArrows' }
 
 /** Always the same number from 0 to 1 for the same seed. */
 const chance = (seed: number) => {

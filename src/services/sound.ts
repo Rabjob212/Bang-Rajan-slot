@@ -1,4 +1,4 @@
-/** Every sound effect in the game, synthesised with Web Audio so there are no files to load. */
+/** Every sound in the game. The fight and the slot are synthesised with Web Audio, the war in the distance is recorded. */
 const KEY = 'bangrajan.muted'
 /** Seconds before the same sound may play again, so a crowd attacking together does not turn to mush. */
 const GAP = 0.05
@@ -7,6 +7,12 @@ let muted = localStorage.getItem(KEY) === '1'
 let ctx: AudioContext | undefined
 let out: AudioNode
 let hiss: AudioBuffer
+/** Where they come from and their licences: public/sounds/CREDITS.txt. */
+const RECORDINGS = { war: '/sounds/war.mp3', cannon: '/sounds/cannon.mp3', blast: '/sounds/blast.mp3' }
+type Recording = keyof typeof RECORDINGS
+const recorded: Partial<Record<Recording, AudioBuffer>> = {}
+/** The war loops over this many seconds. Its file runs one second longer, so the seam stays clear of the silence mp3 adds at both ends. */
+const WAR_LOOP = 48
 const lastPlayed = new Map<SoundId, number>()
 
 function open() {
@@ -20,7 +26,46 @@ function open() {
   const samples = hiss.getChannelData(0)
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
   out = limiter
+  for (const id of Object.keys(RECORDINGS) as Recording[]) void load(audio, id)
   return audio
+}
+
+async function load(audio: AudioContext, id: Recording) {
+  try {
+    const response = await fetch(RECORDINGS[id])
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    recorded[id] = await audio.decodeAudioData(await response.arrayBuffer())
+    if (id === 'war') startWar(audio, recorded[id])
+  } catch (error) {
+    console.error(`Sound "${id}" could not be loaded`, error)
+  }
+}
+
+/** Shouting and swords behind everything else, for as long as the game is open. */
+function startWar(audio: AudioContext, buffer: AudioBuffer) {
+  const source = audio.createBufferSource()
+  const gain = audio.createGain()
+  source.buffer = buffer
+  source.loop = true
+  source.loopStart = 0.5
+  source.loopEnd = 0.5 + WAR_LOOP
+  gain.gain.setValueAtTime(0, audio.currentTime)
+  gain.gain.linearRampToValueAtTime(0.6, audio.currentTime + 2)
+  source.connect(gain).connect(out)
+  source.start(0, 0.5)
+}
+
+/** Plays a recording once, a little to one side and never at quite the same pitch. */
+function replay(id: Recording, vol: number) {
+  const buffer = recorded[id]
+  if (!buffer) return
+  const source = ctx!.createBufferSource()
+  const gain = ctx!.createGain()
+  source.buffer = buffer
+  source.playbackRate.value = vary(0.95)
+  gain.gain.value = vol
+  source.connect(gain).connect(new StereoPannerNode(ctx!, { pan: Math.random() * 1.2 - 0.6 })).connect(out)
+  source.start()
 }
 
 /** A volume envelope: starts at `vol` and fades out over `dur` seconds. */
@@ -112,22 +157,10 @@ const SOUNDS = {
     noise('lowpass', 2500, 90, 0.6, 0.9)
   },
   // The war in the distance, kept well under the fight in front
-  farCannon() {
-    tone('sine', vary(75), 28, 0.9, 0.22)
-    noise('lowpass', 420, 60, 0.9, 0.2)
-  },
-  farBoom() {
-    tone('sine', vary(60), 24, 1.1, 0.28)
-    noise('lowpass', 600, 45, 1.3, 0.26)
-  },
+  farCannon: () => replay('cannon', 0.38),
+  farBoom: () => replay('blast', 0.28),
   farArrows() {
-    for (const delay of [0, 0.09, 0.2, 0.28]) noise('bandpass', vary(2600), 900, 0.35, 0.09, delay)
-  },
-  farClash() {
-    const hz = vary(2500)
-    tone('triangle', hz, hz * 0.94, 0.16, 0.035)
-    tone('triangle', hz * 1.48, hz * 1.4, 0.1, 0.02)
-    noise('bandpass', vary(3600), 1500, 0.07, 0.12)
+    for (const delay of [0, 0.09, 0.2, 0.28]) noise('bandpass', vary(2600), 900, 0.35, 0.05, delay)
   },
   // Impacts and results
   boom() {
@@ -165,6 +198,9 @@ export const isMuted = () => muted
 export function setMuted(value: boolean) {
   muted = value
   localStorage.setItem(KEY, value ? '1' : '0')
-  // Cuts off anything still ringing.
-  void (value ? ctx?.suspend() : ctx?.resume())
+  sync()
 }
+
+/** Silent while muted or in a hidden tab. Cuts off anything still ringing. */
+const sync = () => void (muted || document.hidden ? ctx?.suspend() : ctx?.resume())
+document.addEventListener('visibilitychange', sync)
