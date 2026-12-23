@@ -88,22 +88,23 @@ export function SlotMachine({ balance, locked, log, guard, onMatches, onRecruit 
     })
 
   return (
-    <div className="flex h-full flex-col justify-between gap-2">
-      <div className="mx-auto grid grid-cols-3 gap-1">
+    <div className="flex h-full flex-col justify-between gap-1">
+      <div className="reels relative mx-auto grid grid-cols-3 gap-0.5">
+        <div className="reel-frame" style={{ gridArea: '1 / 1 / 4 / 4' }} />
         {grid.map((id, i) => (
           <div
             key={i}
             style={{ gridArea: `${Math.floor(i / 3) + 1} / ${(i % 3) + 1}` }}
-            className={`parchment relative ${strips[i % 3]?.length ? 'invisible' : ''}`}
+            className={`slab relative ${strips[i % 3]?.length ? 'invisible' : ''}`}
           >
             <img src={SPRITES[id]} alt={SYMBOLS[id].name} className={`tile-art ${won.includes(i) ? 'animate-pop' : ''}`} />
-            {won.includes(i) && <span className="pointer-events-none absolute -inset-1 border-4 border-lacquer" />}
+            {won.includes(i) && <span className="pointer-events-none absolute -inset-1.5 z-10 border-4 border-glow shadow-[0_0_12px_var(--color-glow)]" />}
           </div>
         ))}
         {REELS.map((_, c) => (
           <button
             key={c}
-            className="btn group mt-1 flex w-0 min-w-full items-center justify-center gap-1 px-0 text-xl"
+            className="btn group mt-[calc(var(--rail)+4px)] flex w-0 min-w-full items-center justify-center gap-1 px-0 text-xl"
             aria-label={`เลื่อนวงล้อที่ ${c + 1} ลง 1 ช่อง ราคา ${NUDGE_COST} เครดิต`}
             title="ใช้ได้ 1 ครั้งต่อการหมุน"
             disabled={locked || !canNudge}
@@ -120,15 +121,19 @@ export function SlotMachine({ balance, locked, log, guard, onMatches, onRecruit 
         ))}
         {strips.map((strip, c) => strip.length > 0 && (
           <div key={c} aria-hidden className="relative overflow-hidden" style={{ gridArea: `1 / ${c + 1} / 4` }}>
-            <div ref={(el) => void (stripRefs.current[c] = el)} className="absolute inset-x-0 top-0 flex flex-col gap-1">
+            <div ref={(el) => void (stripRefs.current[c] = el)} className="absolute inset-x-0 top-0 flex flex-col gap-0.5">
               {strip.map((id, i) => (
-                <div key={i} className="parchment">
+                <div key={i} className="slab">
                   <img src={SPRITES[id]} alt="" className="tile-art" />
                 </div>
               ))}
             </div>
           </div>
         ))}
+        {REELS.map((_, c) => (
+          <div key={c} className="reel-shade pointer-events-none relative" style={{ gridArea: `1 / ${c + 1} / 4` }} />
+        ))}
+        <img src={SPRITES.lintel} alt="" className="lintel" />
       </div>
 
       <p aria-live="polite" className="parchment grid min-h-18 place-items-center px-2 text-center text-lg leading-tight">

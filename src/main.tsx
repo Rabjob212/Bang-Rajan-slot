@@ -8,6 +8,8 @@ const cssImages = {
   '--planks': SPRITES.planks,
   '--frame-panel': SPRITES.panel,
   '--frame-parchment': SPRITES.parchment,
+  '--frame-slab': SPRITES.slab,
+  '--frame-reel': SPRITES.reelFrame,
   '--frame-button-red': SPRITES.buttonRed,
   '--frame-button-wood': SPRITES.buttonWood,
 }

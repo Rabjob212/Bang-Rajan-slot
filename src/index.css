@@ -42,10 +42,10 @@
 /* Multiples of the 48px art keep its pixels even. */
 .tile-art {
   width: 96px;
-  @media (max-height: 820px) {
+  @media (max-height: 860px), (max-width: 1360px) {
     width: 72px;
   }
-  @media (min-width: 1700px) and (min-height: 1000px) {
+  @media (min-width: 1730px) and (min-height: 1070px) {
     width: 144px;
   }
 }
@@ -61,6 +61,62 @@
     border: 8px solid transparent;
     border-image: var(--frame-parchment) 6 fill / 12px;
     color: var(--color-ink);
+  }
+  /* A chiselled stone tile with its symbol standing off the surface. */
+  .slab {
+    border: 8px solid transparent;
+    border-image: var(--frame-slab) 12 fill / 24px;
+  }
+  .slab img {
+    filter: drop-shadow(4px 4px 0 rgb(58 28 12 / 0.5));
+  }
+  /* The carved frame hangs outside the reels by the width of its rail. */
+  .reels {
+    --rail: 28px;
+    padding: var(--rail) var(--rail) 0;
+    @media (max-height: 760px), (max-width: 1240px) {
+      --rail: 15px;
+    }
+    /* Room for the lintel, which grows with the tiles. */
+    @media (min-height: 900px) and (min-width: 1361px) {
+      padding-top: 72px;
+    }
+    @media (min-height: 1070px) and (min-width: 1730px) {
+      padding-top: 102px;
+    }
+  }
+  .reel-frame {
+    margin: calc(var(--rail) * -1);
+    border-image: var(--frame-reel) 27 fill / calc(var(--rail) * 1.8);
+    filter: drop-shadow(0 6px 0 rgb(20 8 2 / 0.6));
+  }
+  /* A stone lintel caps the frame where the window is tall enough for it. */
+  .lintel {
+    display: none;
+    @media (min-height: 900px) and (min-width: 1361px) {
+      display: block;
+      position: absolute;
+      top: -8px;
+      left: -4px;
+      width: calc(100% + 8px);
+      max-width: none;
+      filter: drop-shadow(0 6px 0 rgb(20 8 2 / 0.6));
+    }
+  }
+  /* Hard-stepped shading that rounds each reel into a drum sunk behind the frame. */
+  .reel-shade {
+    background: linear-gradient(
+      rgb(20 8 2 / 0.75) 0 3%,
+      rgb(20 8 2 / 0.5) 3% 7%,
+      rgb(20 8 2 / 0.3) 7% 13%,
+      rgb(20 8 2 / 0.14) 13% 22%,
+      transparent 22% 78%,
+      rgb(20 8 2 / 0.14) 78% 87%,
+      rgb(20 8 2 / 0.3) 87% 93%,
+      rgb(20 8 2 / 0.5) 93% 97%,
+      rgb(20 8 2 / 0.75) 97%
+    );
+    box-shadow: inset 4px 0 0 rgb(20 8 2 / 0.35), inset -4px 0 0 rgb(20 8 2 / 0.35);
   }
   .btn {
     border: 10px solid transparent;

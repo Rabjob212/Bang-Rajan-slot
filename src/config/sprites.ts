@@ -32,11 +32,14 @@ export const SPRITES = {
   arena: '/sprites/arenaWar.png',
   // A distant cannonball landing: 9 frames in one row.
   blast: '/sprites/blast.png',
-  // UI. The four frames are nine-sliced, so keep their corners inside the slice sizes in index.css.
+  // UI. The frames, slab included, are nine-sliced, so keep their corners inside the slice sizes in index.css.
   logo: '/sprites/logo.png',
   planks: '/sprites/planks.png',
   panel: '/sprites/panel.png',
   parchment: '/sprites/parchment.png',
+  slab: '/sprites/slab.png',
+  reelFrame: '/sprites/reelFrame.png',
+  lintel: '/sprites/lintel.png',
   buttonRed: '/sprites/buttonRed.png',
   buttonWood: '/sprites/buttonWood.png',
 }
